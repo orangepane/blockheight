@@ -2,7 +2,7 @@
    cross-origin (mempool instance, price APIs) always goes to the network. */
 "use strict";
 
-var VERSION = "bitcoinwatch-v4";
+var VERSION = "bitcoinwatch-v5";
 
 var ASSETS = [
 	"./",

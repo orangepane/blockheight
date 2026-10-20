@@ -15,10 +15,27 @@ window.BW = window.BW || {};
 		"fees are the market · the subsidy is the schedule",
 		"zero third-party scripts on this page",
 		"your instance · your rules",
+		"1 BTC = 1 BTC · the rest is noise",
+		"no CEO · no foundation · no roadmap",
+		"the ledger has no undo button",
+		"difficulty does not negotiate",
+		"paper is a promise · a sat is a sat",
+		"your node · your rules",
+		"the supply is public · audit it yourself",
+		"energy is the security budget · not a bug",
+		"miners do not vote · they compete",
+		"someone else's login is not your savings",
+		"halving priced in · allegedly",
+		"get off zero",
+		"few understand",
+		"money printer go brrr",
 	];
 
 	var PULSE_MS = 30000; // multi-mode rotation cadence: settle, change, settle
-	var MARQUEE_MS = 8000;
+	// the facts bar is ambient: most people read the block height, not the top line.
+	// one phrase per 30s slot means the bar swaps about once per card rotation
+	// instead of four times, so it never competes with a value that just moved.
+	var MARQUEE_MS = 30000;
 	var STALE_MS = 5000; // staleness must tick on its own — dead feeds send nothing
 
 	var grid = document.getElementById("grid");
@@ -451,12 +468,42 @@ window.BW = window.BW || {};
 
 	/* ---------- marquee facts ---------- */
 
+	// FACTS stays the immutable source. The deck is dealt from, then redealt when
+	// it runs out, so a kiosk left running for days never repeats an order.
+	var deck = FACTS.slice();
 	var factIdx = 0;
+	// hidden tab: freeze rotations rather than spend them on nobody. seeded from
+	// document.hidden because a restored tab fires no visibilitychange on load.
+	var paused = document.hidden;
+
+	function shuffleDeck() {
+		for (var i = deck.length - 1; i > 0; i--) {
+			var j = Math.floor(Math.random() * (i + 1));
+			var swap = deck[i];
+			deck[i] = deck[j];
+			deck[j] = swap;
+		}
+		factIdx = 0;
+	}
+
 	function rotateFact() {
+		if (paused) return;
 		marquee.classList.add("faded");
 		setTimeout(function () {
-			factIdx = (factIdx + 1) % FACTS.length;
-			marquee.textContent = FACTS[factIdx];
+			// hidden mid-fade: undo it instead of swapping text nobody sees
+			if (paused) {
+				marquee.classList.remove("faded");
+				return;
+			}
+			factIdx++;
+			if (factIdx >= deck.length) {
+				var last = deck[deck.length - 1];
+				shuffleDeck();
+				// a fresh deal can hand back the phrase just shown, and a fade with
+				// identical text reads as a stutter, so rotate it to the back
+				if (deck[0] === last && deck.length > 1) deck.push(deck.shift());
+			}
+			marquee.textContent = deck[factIdx];
 			marquee.classList.remove("faded");
 		}, 400);
 	}
@@ -592,8 +639,11 @@ window.BW = window.BW || {};
 		renderStaleness();
 	});
 
-	// pause when tab hidden — no point polling a screen nobody is watching
+	// pause when tab hidden — no point polling a screen nobody is watching, and no
+	// point rotating what nobody can read: the phrase and card mode you left are
+	// the ones you come back to
 	document.addEventListener("visibilitychange", function () {
+		paused = document.hidden;
 		if (document.hidden) BW.poller.stop();
 		else BW.poller.start();
 	});
@@ -603,10 +653,12 @@ window.BW = window.BW || {};
 		navigator.serviceWorker.register("./sw.js").catch(function () {});
 	}
 
-	marquee.textContent = FACTS[0];
+	shuffleDeck();
+	marquee.textContent = deck[0];
 	setInterval(rotateFact, MARQUEE_MS);
 	setInterval(renderStaleness, STALE_MS);
 	setInterval(function () {
+		if (paused) return;
 		BW.store.tickPulse();
 	}, PULSE_MS);
 
