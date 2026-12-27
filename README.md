@@ -2,7 +2,7 @@
 
 A live Bitcoin network display that runs entirely in the browser. No backend, no trackers, no third-party scripts.
 
-![BitcoinWatch on desktop: block height, BTC price, sats per dollar, mempool, and halving countdown](img/screenshots/desktop.png)
+![BitcoinWatch on desktop: block height, BTC price, sats per dollar, transaction pool, and halving countdown](img/screenshots/desktop.png)
 
 <p align="center">
   <img src="img/screenshots/mobile.png" alt="BitcoinWatch on mobile: the same live stats in a single-column layout" width="320">
@@ -12,19 +12,19 @@ A live Bitcoin network display that runs entirely in the browser. No backend, no
 
 ## What it shows
 
-- Block height, sats per dollar (moscow time), mempool size, next-block fee rate
+- Block height, sats per dollar (moscow time), transaction pool size, next-block fee rate
 - BTC price in USD, blocks to halving, network hashrate, retarget estimate
 - Money supply, issuance remaining, % mined, market cap: derived locally, not fetched
 
-Default board: height, price, sats per dollar, mempool, halving countdown, retarget. Add, remove, and configure displays freely; a display can rotate through several stats.
+Default board: height, price, sats per dollar, transaction pool, halving countdown, retarget. Add, remove, and configure displays freely; a display can rotate through several stats.
 
 ## Features
 
 - Add, remove, and configure displays; a display can rotate through several stats
 - Fullscreen mode per display
 - Installable PWA: opens offline and shows last-known values
-- Custom chain source in settings: a mempool instance or a libbitcoin `bs` server. Public instances see your IP; your own does not.
-- Polls height every 10s, mempool, fees, and price every 30s, mining stats every 60s; pauses when the tab is hidden
+- Custom chain source in settings: a mempool.space-compatible instance or a libbitcoin `bs` server. Public instances see your IP; your own does not.
+- Polls height every 10s, transaction pool, fees, and price every 30s, mining stats every 60s; pauses when the tab is hidden
 
 ## Run
 
@@ -37,23 +37,25 @@ Open http://localhost:8000. Opening `index.html` directly also works, but PWA in
 ## Data sources
 
 - Chain: choose a backend in settings. The footer says which answered: `Powered by mempool.space` or `Powered by libbitcoin (bs)`.
-  - **mempool.space API** (default `https://mempool.space/api`; any mempool instance works). Falls over to `mempool.emzy.de` and `mempool.bitaroo.net`.
-  - **libbitcoin server** (`bs` native REST, e.g. `https://wormer.libbitcoin.net:8143`). Falls over to the community servers `wormer` and `carmine` on port 8143. Difficulty, hashrate and retarget are derived from block headers, landing within a hair of mempool.space's figures.
+  - **mempool.space API** (the service; default `https://mempool.space/api`, any compatible instance works). Falls over to `mempool.emzy.de` and `mempool.bitaroo.net`.
+  - **libbitcoin server** (`bs` native REST, e.g. `https://wormer.libbitcoin.net:8143`). Height comes from `/v1/top/confirmed`, the transaction pool count and fee estimates from `/v1/fees`. Falls over to the community servers `wormer` and `carmine` on port 8143. Difficulty, hashrate and retarget are derived from block headers, landing within a hair of mempool.space's figures.
 - Price: Kraken, with CoinGecko and Bitfinex as fallbacks. Every request times out after 8 seconds.
 - Supply math is integer arithmetic on block height: each epoch pays 50/2^epoch BTC per block, halving every 210,000 blocks. The real ledger sits slightly below because a handful of historical coinbases underpaid; that is rounding noise.
 
-## Why a mempool instance or libbitcoin server, not your own bitcoind?
+Terminology: mempool.space is a service. A *mempool* is bitcoind's name for the transaction pool; libbitcoin calls the same thing the transaction pool.
 
-`bitcoind`'s RPC server sends no CORS headers and has no option to allow them, so a browser page cannot talk to it directly. `monerod` can (via `--rpc-access-control-origins`), which is why MoneroWatch points at a node. The browser-friendly equivalents of "your node" are a self-hosted [mempool](https://github.com/mempool/mempool) instance, which serves its REST API with CORS enabled, and a [libbitcoin `bs`](https://libbitcoin.org/) server, whose native REST interface sends CORS headers by default.
+## Why a mempool.space instance or libbitcoin server, not your own bitcoind?
 
-Point settings at `http://192.168.1.10:4080/api` (mempool) or `https://node.example.com:8143` (bs native REST).
+`bitcoind`'s RPC server sends no CORS headers and has no option to allow them, so a browser page cannot talk to it directly. `monerod` can (via `--rpc-access-control-origins`), which is why MoneroWatch points at a node. The browser-friendly equivalents of "your node" are a self-hosted [mempool.space instance](https://github.com/mempool/mempool), which serves its REST API with CORS enabled, and a [libbitcoin `bs`](https://libbitcoin.org/) server, whose native REST interface sends CORS headers by default.
+
+Point settings at `http://192.168.1.10:4080/api` (mempool.space API) or `https://node.example.com:8143` (bs native REST).
 
 ### libbitcoin (bs) notes
 
 - Use the **native REST** port: 8143 (https) or 8180 (http) on mainnet. Not the Esplora, Electrum or ZMQ port. A URL ending in `/v1` works too.
 - `[native]` listens on localhost only by default; add `bind`/`safe` (and optionally `origin = orangepane.github.io`) to expose it. It refuses connections until the chain is current.
 - Leave `credential` unset: the browser cannot send Basic auth to the native port (CORS preflight fails). Use a reverse proxy if you need auth.
-- Numbers differ from mempool.space by design: each node has its own mempool and `bs` fee estimates are fractional sat/vB. Height and difficulty match exactly.
+- Numbers differ from mempool.space by design: each node sees its own transaction pool and `bs` fee estimates are fractional sat/vB. Height and difficulty match exactly.
 
 Two browser rules to know:
 
@@ -62,7 +64,7 @@ Two browser rules to know:
 
 ## Sister projects
 
-- [BitcoinWatch](https://orangepane.github.io/bitcoinwatch/): this one. Block height, price, sats per dollar, mempool, hashrate, halving countdown.
+- [BitcoinWatch](https://orangepane.github.io/bitcoinwatch/): this one. Block height, price, sats per dollar, transaction pool, hashrate, halving countdown.
 - [MoneroWatch](https://orangepane.github.io/monerowatch/): the same display for monero. Block height, hashrate, block reward, tx pool, XMR price.
 - [btc-ticker](https://orangepane.github.io/btc-ticker/): the same idea, simpler. A live BTC price in 6 currencies on one static page.
 
