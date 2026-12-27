@@ -637,11 +637,11 @@ window.BW = window.BW || {};
 				input.value = defaultInstanceUrl(k);
 			}
 			prevKind = k;
-			label.textContent = k === "libbitcoin" ? "libbitcoin native rest base url" : "mempool rest api base url";
+			label.textContent = k === "libbitcoin" ? "libbitcoin native rest base url" : "mempool.space api base url";
 			hint.textContent =
 				k === "libbitcoin"
 					? "public instances see your IP. run your own bs and point here; it applies on next poll."
-					: "public instances see your IP. run your own mempool and point here; it applies on next poll.";
+					: "public instances see your IP. run your own mempool.space instance and point here; it applies on next poll.";
 			input.placeholder = exampleInstanceUrl(k);
 			err.textContent = "";
 			msg.textContent = "";
@@ -691,7 +691,7 @@ window.BW = window.BW || {};
 							msg.className = "hint err";
 							msg.textContent =
 								"this url answers as " +
-								(other === "mempool" ? "a mempool instance" : "a libbitcoin server") +
+								(other === "mempool" ? "a mempool.space instance" : "a libbitcoin server") +
 								" — switch backend above";
 						},
 						function () {

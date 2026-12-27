@@ -2,7 +2,7 @@
    cross-origin (chain instance, price APIs) always goes to the network. */
 "use strict";
 
-var VERSION = "bitcoinwatch-v6";
+var VERSION = "bitcoinwatch-v7";
 
 var ASSETS = [
 	"./",

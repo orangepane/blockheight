@@ -40,7 +40,7 @@ window.BW = window.BW || {};
 			format: int,
 		},
 		mempoolCount: {
-			name: "Mempool",
+			name: "Transaction Pool",
 			desc: "transactions waiting to be mined",
 			format: function (v) {
 				return int(v) + (v === 1 ? " tx" : " txs");
