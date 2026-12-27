@@ -29,6 +29,11 @@ window.BW = window.BW || {};
 		"get off zero",
 		"few understand",
 		"money printer go brrr",
+		"many implementations · no single point of failure",
+		"written from scratch · libbitcoin validated blocks in 2011",
+		"spender index since 2011 · address index since 2012",
+		"libbitcoin dropped openssl in 2014 · core followed in 2020",
+		"one-time keys · stealth payments in 2014, silent payments in 2023",
 	];
 
 	var PULSE_MS = 30000; // multi-mode rotation cadence: settle, change, settle
