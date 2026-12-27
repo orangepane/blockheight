@@ -634,7 +634,7 @@ window.BW = window.BW || {};
 			label.textContent = k === "libbitcoin" ? "libbitcoin native rest base url" : "mempool rest api base url";
 			hint.textContent =
 				k === "libbitcoin"
-					? "native REST port: 8143 (https) or 8180 (http). not the esplora, electrum or zmq ports. public servers see your IP; run your own bs and point here. leave credential unset for browser access. it applies on the next poll."
+					? "public instances see your IP. run your own bs and point here; it applies on next poll."
 					: "public instances see your IP. run your own mempool and point here; it applies on next poll.";
 			input.placeholder = exampleInstanceUrl(k);
 			err.textContent = "";
