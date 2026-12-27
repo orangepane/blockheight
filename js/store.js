@@ -5,8 +5,10 @@ window.BW = window.BW || {};
 
 	var LS_CONFIG = "bitcoinwatch.config.v1";
 	var LS_INSTANCE = "bitcoinwatch.instanceUrl.v1";
+	var LS_KIND = "bitcoinwatch.instanceKind.v1";
 	var LS_VALUES = "bitcoinwatch.values.v1";
 	var DEFAULT_INSTANCE = "https://mempool.space/api";
+	var DEFAULT_KIND = "mempool";
 
 	var DEFAULT_MODES = ["blockHeight", "price", "satsPerDollar", "mempoolCount", "blocksToHalving", "retarget"];
 
@@ -57,6 +59,14 @@ window.BW = window.BW || {};
 		}
 	}
 
+	function loadKind() {
+		try {
+			var k = localStorage.getItem(LS_KIND);
+			if (k === "mempool" || k === "libbitcoin") return k;
+		} catch (e) {}
+		return DEFAULT_KIND;
+	}
+
 	function loadValues() {
 		try {
 			var raw = localStorage.getItem(LS_VALUES);
@@ -80,6 +90,7 @@ window.BW = window.BW || {};
 		pulse: 0,
 		config: loadConfig(),
 		instanceUrl: loadInstance(),
+		instanceKind: loadKind(),
 	};
 
 	var subs = {};
@@ -92,6 +103,7 @@ window.BW = window.BW || {};
 
 	BW.store = {
 		DEFAULT_INSTANCE: DEFAULT_INSTANCE,
+		DEFAULT_KIND: DEFAULT_KIND,
 		newId: newId,
 
 		get: function (key) {
@@ -146,6 +158,15 @@ window.BW = window.BW || {};
 				localStorage.setItem(LS_INSTANCE, url);
 			} catch (e) {}
 			notify("instanceUrl");
+		},
+
+		setInstanceKind: function (kind) {
+			if (kind !== "mempool" && kind !== "libbitcoin") kind = DEFAULT_KIND;
+			state.instanceKind = kind;
+			try {
+				localStorage.setItem(LS_KIND, kind);
+			} catch (e) {}
+			notify("instanceKind");
 		},
 
 		tickPulse: function () {

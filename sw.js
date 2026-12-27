@@ -1,8 +1,8 @@
 /* sw.js — offline app shell. Cache-first for same-origin assets;
-   cross-origin (mempool instance, price APIs) always goes to the network. */
+   cross-origin (chain instance, price APIs) always goes to the network. */
 "use strict";
 
-var VERSION = "bitcoinwatch-v5";
+var VERSION = "bitcoinwatch-v6";
 
 var ASSETS = [
 	"./",
@@ -10,7 +10,9 @@ var ASSETS = [
 	"./manifest.webmanifest",
 	"./css/style.css",
 	"./js/store.js",
+	"./js/chainmath.js",
 	"./js/widgets.js",
+	"./js/sources.js",
 	"./js/poller.js",
 	"./js/ui.js",
 	"./fonts/red-hat-mono-400.woff2",

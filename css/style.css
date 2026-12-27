@@ -252,8 +252,34 @@ button {
 	color: var(--warn);
 }
 
+.settings-pop .hint.ok {
+	color: #3ecf6e;
+}
+
 .settings-pop .hint.err:empty {
 	display: none;
+}
+
+.settings-pop .kinds {
+	display: flex;
+	gap: 1.2rem;
+	margin-bottom: 0.75rem;
+}
+
+.settings-pop .kinds label {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	margin-bottom: 0;
+	cursor: pointer;
+}
+
+.settings-pop .kinds input[type="radio"] {
+	width: auto;
+	padding: 0;
+	border: 0;
+	background: none;
+	accent-color: var(--accent);
 }
 
 .settings-pop .row {
@@ -634,10 +660,9 @@ button {
 	}
 }
 
-/* phone portrait: drop the instance hostname, keep the live indicators —
-   "instance ✓ · price ✓" still reads fine at 360px */
+/* phone portrait: drop the price source, keep the live indicators —
+   "Powered by … ✓ · price ✓" still reads fine at 360px */
 @media (max-width: 520px) {
-	.st-node,
 	.st-src {
 		display: none;
 	}

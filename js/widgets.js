@@ -50,7 +50,8 @@ window.BW = window.BW || {};
 			name: "Next Block Fee",
 			desc: "fastest fee rate right now · sat/vB",
 			format: function (v) {
-				return int(v) + " sat/vB";
+				// bs estimates are fractions (0.168); mempool.space rounds to integers
+				return (Math.round(v) === v ? int(v) : v.toFixed(2)) + " sat/vB";
 			},
 		},
 		blocksToHalving: {
@@ -86,7 +87,7 @@ window.BW = window.BW || {};
 		},
 		hashrate: {
 			name: "Network Hashrate",
-			desc: "3-day average aggregate · exahashes per second",
+			desc: "3-day estimate from block times · exahashes per second",
 			format: function (v) {
 				return (v / 1e18).toFixed(1) + " EH/s";
 			},

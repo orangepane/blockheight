@@ -437,29 +437,31 @@ window.BW = window.BW || {};
 		return el;
 	}
 
-	// spans let CSS drop the hostname / source name on narrow screens.
+	// spans let CSS drop the price source on narrow screens.
 	// built as nodes, not innerHTML — the instance URL is user-supplied.
 	function renderStatus() {
 		var st = BW.store.get("status");
-		// show whichever instance last answered — failover may have moved the feed
-		var host = st.chain.host || BW.store.get("instanceUrl").replace(/^https?:\/\//, "");
+		var src = BW.sources.get(BW.store.get("instanceKind"));
+		var label = st.chain.label || src.label;
 
-		function part(prefix, detail, cls, ok) {
+		function part(text, detail, ok) {
 			var frag = document.createDocumentFragment();
-			frag.appendChild(document.createTextNode(prefix));
-			var d = document.createElement("span");
-			d.className = cls;
-			d.textContent = detail;
-			frag.appendChild(d);
-			frag.appendChild(document.createTextNode(" "));
+			frag.appendChild(document.createTextNode(text + " "));
+			if (detail) {
+				var d = document.createElement("span");
+				d.className = "st-src";
+				d.textContent = detail;
+				frag.appendChild(d);
+				frag.appendChild(document.createTextNode(" "));
+			}
 			frag.appendChild(statusMark(ok));
 			return frag;
 		}
 
 		footStatus.textContent = "";
-		footStatus.appendChild(part("instance ", host, "st-node", st.chain.ok));
+		footStatus.appendChild(part(label, "", st.chain.ok));
 		footStatus.appendChild(document.createTextNode(" · "));
-		footStatus.appendChild(part("price ", st.price.source || "none", "st-src", st.price.ok));
+		footStatus.appendChild(part("price", st.price.source || "none", st.price.ok));
 
 		var c = st.chain.ok,
 			p = st.price.ok;
@@ -516,8 +518,9 @@ window.BW = window.BW || {};
 		settingsPop = null;
 	}
 
-	// only http(s) reaches a mempool instance, and anything else would be stored verbatim
-	function normalizeInstanceUrl(raw) {
+	// only http(s) reaches a chain source; anything else would be stored verbatim.
+	// libbitcoin also tolerates a trailing /v1 copied from the docs.
+	function normalizeInstanceUrl(raw, kind) {
 		var url;
 		try {
 			url = new URL(raw);
@@ -525,7 +528,7 @@ window.BW = window.BW || {};
 			return null;
 		}
 		if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-		return url.origin + url.pathname.replace(/\/+$/, "");
+		return BW.sources.get(kind).normalize(url.origin + url.pathname);
 	}
 
 	// An https page cannot reach an http instance — the browser blocks it as mixed
@@ -535,7 +538,12 @@ window.BW = window.BW || {};
 		return location.protocol === "https:" && url.indexOf("http://") === 0;
 	}
 
-	function exampleInstanceUrl() {
+	function exampleInstanceUrl(kind) {
+		if (kind === "libbitcoin") {
+			return location.protocol === "https:"
+				? "https://wormer.libbitcoin.net:8143"
+				: "http://192.168.1.10:8180";
+		}
 		return location.protocol === "https:"
 			? BW.store.DEFAULT_INSTANCE
 			: "http://192.168.1.10:4080/api";
@@ -553,9 +561,31 @@ window.BW = window.BW || {};
 		h.textContent = "instance settings";
 		pop.appendChild(h);
 
+		var kind = BW.store.get("instanceKind");
+
+		var kinds = document.createElement("div");
+		kinds.className = "kinds";
+		kinds.setAttribute("role", "radiogroup");
+		kinds.setAttribute("aria-label", "Backend");
+		function kindOption(value, text) {
+			var lab = document.createElement("label");
+			var r = document.createElement("input");
+			r.type = "radio";
+			r.name = "backend";
+			r.value = value;
+			r.checked = kind === value;
+			lab.appendChild(r);
+			lab.appendChild(document.createTextNode(text));
+			kinds.appendChild(lab);
+			return r;
+		}
+		var radioMempool = kindOption("mempool", "mempool.space API");
+		var radioLibbitcoin = kindOption("libbitcoin", "libbitcoin server");
+		pop.appendChild(kinds);
+
 		var label = document.createElement("label");
 		label.setAttribute("for", "instance-url");
-		label.textContent = "mempool rest api base url";
+		label.textContent = "url";
 		pop.appendChild(label);
 
 		var input = document.createElement("input");
@@ -567,13 +597,36 @@ window.BW = window.BW || {};
 
 		var hint = document.createElement("div");
 		hint.className = "hint";
-		hint.textContent =
-			"public instances see your IP. run your own mempool and point here; it applies on next poll.";
 		pop.appendChild(hint);
 
 		var err = document.createElement("div");
 		err.className = "hint err";
 		pop.appendChild(err);
+
+		var msg = document.createElement("div");
+		msg.className = "hint";
+		pop.appendChild(msg);
+
+		function selectedKind() {
+			return radioLibbitcoin.checked ? "libbitcoin" : "mempool";
+		}
+
+		function applyKind() {
+			var k = selectedKind();
+			label.textContent = k === "libbitcoin" ? "libbitcoin native rest base url" : "mempool rest api base url";
+			hint.textContent =
+				k === "libbitcoin"
+					? "native REST port: 8143 (https) or 8180 (http). not the esplora, electrum or zmq ports. public servers see your IP; run your own bs and point here. leave credential unset for browser access. it applies on the next poll."
+					: "public instances see your IP. run your own mempool and point here; it applies on next poll.";
+			input.placeholder = exampleInstanceUrl(k);
+			err.textContent = "";
+			msg.textContent = "";
+			msg.className = "hint";
+		}
+
+		radioMempool.addEventListener("change", applyKind);
+		radioLibbitcoin.addEventListener("change", applyKind);
+		applyKind();
 
 		var row = document.createElement("div");
 		row.className = "row";
@@ -582,9 +635,11 @@ window.BW = window.BW || {};
 		save.type = "button";
 		save.textContent = "save";
 		save.addEventListener("click", function () {
-			var url = normalizeInstanceUrl(input.value.trim());
+			var k = selectedKind();
+			var src = BW.sources.get(k);
+			var url = normalizeInstanceUrl(input.value.trim(), k);
 			if (!url) {
-				err.textContent = "needs a full http:// or https:// url, e.g. " + exampleInstanceUrl();
+				err.textContent = "needs a full http:// or https:// url, e.g. " + exampleInstanceUrl(k);
 				input.focus();
 				return;
 			}
@@ -594,8 +649,34 @@ window.BW = window.BW || {};
 				input.focus();
 				return;
 			}
+			err.textContent = "";
+			// save first: a failed probe must never block saving
+			BW.store.setInstanceKind(k);
 			BW.store.setInstanceUrl(url);
-			closeSettings();
+			msg.className = "hint";
+			msg.textContent = "probing…";
+			var other = k === "mempool" ? "libbitcoin" : "mempool";
+			src.probe(url).then(
+				function (height) {
+					msg.className = "hint ok";
+					msg.textContent = "height " + Math.round(height).toLocaleString("en-US");
+				},
+				function () {
+					return BW.sources.get(other).probe(url).then(
+						function () {
+							msg.className = "hint err";
+							msg.textContent =
+								"this url answers as " +
+								(other === "mempool" ? "a mempool instance" : "a libbitcoin server") +
+								" — switch backend above";
+						},
+						function () {
+							msg.className = "hint";
+							msg.textContent = "no answer yet — saved; it applies on the next poll";
+						}
+					);
+				}
+			);
 		});
 
 		var reset = document.createElement("button");
@@ -629,6 +710,7 @@ window.BW = window.BW || {};
 	BW.store.subscribe("values", renderValues);
 	BW.store.subscribe("status", renderStatus);
 	BW.store.subscribe("instanceUrl", renderStatus);
+	BW.store.subscribe("instanceKind", renderStatus);
 	BW.store.subscribe("pulse", function () {
 		BW.store.get("config").items.forEach(function (item) {
 			if (item.modes.length > 1) {
