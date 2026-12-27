@@ -549,6 +549,12 @@ window.BW = window.BW || {};
 			: "http://192.168.1.10:4080/api";
 	}
 
+	// what the field is filled with when switching backend, if the user has not
+	// typed a custom url
+	function defaultInstanceUrl(kind) {
+		return kind === "libbitcoin" ? "https://wormer.libbitcoin.net:8143" : BW.store.DEFAULT_INSTANCE;
+	}
+
 	function openSettings() {
 		closeSettings();
 		closePicker();
@@ -611,8 +617,20 @@ window.BW = window.BW || {};
 			return radioLibbitcoin.checked ? "libbitcoin" : "mempool";
 		}
 
+		var prevKind = selectedKind();
+
 		function applyKind() {
 			var k = selectedKind();
+			// swap the sample url when switching, unless the user typed their own
+			var current = input.value.trim();
+			if (
+				!current ||
+				current === defaultInstanceUrl(prevKind) ||
+				current === exampleInstanceUrl(prevKind)
+			) {
+				input.value = defaultInstanceUrl(k);
+			}
+			prevKind = k;
 			label.textContent = k === "libbitcoin" ? "libbitcoin native rest base url" : "mempool rest api base url";
 			hint.textContent =
 				k === "libbitcoin"
