@@ -46,7 +46,7 @@ Terminology: mempool.space is a service. A *mempool* is bitcoind's name for the 
 
 ## Why a mempool.space instance or libbitcoin server, not your own bitcoind?
 
-`bitcoind`'s RPC server sends no CORS headers and has no option to allow them, so a browser page cannot talk to it directly. `monerod` can (via `--rpc-access-control-origins`), which is why MoneroWatch points at a node. The browser-friendly equivalents of "your node" are a self-hosted [mempool.space instance](https://github.com/mempool/mempool), which serves its REST API with CORS enabled, and a [libbitcoin `bs`](https://libbitcoin.org/) server, whose native REST interface sends CORS headers by default.
+`bitcoind`'s RPC server sends no CORS headers and has no option to allow them, so a browser page cannot talk to it directly. `monerod` can (via `--rpc-access-control-origins`), which is why Blockheight XMR points at a node. The browser-friendly equivalents of "your node" are a self-hosted [mempool.space instance](https://github.com/mempool/mempool), which serves its REST API with CORS enabled, and a [libbitcoin `bs`](https://libbitcoin.org/) server, whose native REST interface sends CORS headers by default.
 
 Point settings at `http://192.168.1.10:4080/api` (mempool.space API) or `https://node.example.com:8143` (bs native REST).
 
@@ -65,7 +65,7 @@ Two browser rules to know:
 ## Sister projects
 
 - [Blockheight](https://orangepane.github.io/blockheight/): this one. Block height, price, sats per dollar, transaction pool, hashrate, halving countdown.
-- [MoneroWatch](https://orangepane.github.io/monerowatch/): the same display for monero. Block height, hashrate, block reward, tx pool, XMR price.
+- [Blockheight XMR](https://orangepane.github.io/blockheight-xmr/): the same display for monero. Block height, hashrate, block reward, tx pool, XMR price.
 - [btc-ticker](https://orangepane.github.io/btc-ticker/): the same idea, simpler. A live BTC price in 6 currencies on one static page.
 
 Fonts are Red Hat Mono (SIL OFL 1.1). The Bitcoin logo is the public domain symbol by Bitboy; the PWA icons are generated from the official raster, cropped tight to the coin.
