@@ -68,4 +68,4 @@ Two browser rules to know:
 - [Blockheight XMR](https://orangepane.github.io/blockheight-xmr/): the same display for monero. Block height, hashrate, block reward, tx pool, XMR price.
 - [btc-ticker](https://orangepane.github.io/btc-ticker/): the same idea, simpler. A live BTC price in 6 currencies on one static page.
 
-Fonts are Red Hat Mono (SIL OFL 1.1). The Bitcoin logo is the public domain symbol by Bitboy; the PWA icons are generated from the official raster, cropped tight to the coin.
+Fonts are Red Hat Mono (SIL OFL 1.1). The icon is three stacked blocks, the newest one lit.

@@ -2,7 +2,7 @@
    cross-origin (chain instance, price APIs) always goes to the network. */
 "use strict";
 
-var VERSION = "blockheight-v9";
+var VERSION = "blockheight-v10";
 
 var ASSETS = [
 	"./",
@@ -19,7 +19,8 @@ var ASSETS = [
 	"./fonts/red-hat-mono-500.woff2",
 	"./fonts/red-hat-mono-600.woff2",
 	"./fonts/red-hat-mono-700.woff2",
-	"./img/Bitcoin.svg",
+	"./img/icon.svg",
+	"./img/mark.svg",
 	"./img/icon-16.png",
 	"./img/icon-32.png",
 	"./img/icon-48.png",
