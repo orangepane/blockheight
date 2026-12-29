@@ -2,7 +2,7 @@
    cross-origin (chain instance, price APIs) always goes to the network. */
 "use strict";
 
-var VERSION = "bitcoinwatch-v7";
+var VERSION = "blockheight-v8";
 
 var ASSETS = [
 	"./",
@@ -56,7 +56,8 @@ self.addEventListener("activate", function (e) {
 				return Promise.all(
 					keys
 						.filter(function (k) {
-							return k !== VERSION;
+							// sister apps share this origin: only clear our own, old name included
+							return k !== VERSION && /^(blockheight|bitcoinwatch)-/.test(k);
 						})
 						.map(function (k) {
 							return caches.delete(k);

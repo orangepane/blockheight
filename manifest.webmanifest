@@ -1,6 +1,6 @@
 {
-	"name": "BitcoinWatch",
-	"short_name": "BitcoinWatch",
+	"name": "Blockheight",
+	"short_name": "Blockheight",
 	"description": "A live Bitcoin network display. No trackers, no third-party scripts.",
 	"id": "./",
 	"start_url": "./",

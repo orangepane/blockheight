@@ -1,14 +1,14 @@
-# BitcoinWatch
+# Blockheight
 
-A live Bitcoin network display that runs entirely in the browser. No backend, no trackers, no third-party scripts.
+A live Bitcoin network display that leads with the block height and runs entirely in the browser. No backend, no trackers, no third-party scripts. Formerly BitcoinWatch.
 
-![BitcoinWatch on desktop: block height, BTC price, sats per dollar, transaction pool, and halving countdown](img/screenshots/desktop.png)
+![Blockheight on desktop: block height, BTC price, sats per dollar, transaction pool, and halving countdown](img/screenshots/desktop.png)
 
 <p align="center">
-  <img src="img/screenshots/mobile.png" alt="BitcoinWatch on mobile: the same live stats in a single-column layout" width="320">
+  <img src="img/screenshots/mobile.png" alt="Blockheight on mobile: the same live stats in a single-column layout" width="320">
 </p>
 
-**[Open BitcoinWatch →](https://orangepane.github.io/bitcoinwatch/)** or clone it and run it yourself (see [Run](#run)).
+**[Open Blockheight →](https://orangepane.github.io/blockheight/)** or clone it and run it yourself (see [Run](#run)).
 
 ## What it shows
 
@@ -59,12 +59,12 @@ Point settings at `http://192.168.1.10:4080/api` (mempool.space API) or `https:/
 
 Two browser rules to know:
 
-- **A plain-`http` instance needs a plain-`http` page.** Browsers block `http` requests from an `https` page (mixed content), so a LAN instance will not work on the hosted version. Run BitcoinWatch locally for that, or give your instance TLS and use an `https` URL.
+- **A plain-`http` instance needs a plain-`http` page.** Browsers block `http` requests from an `https` page (mixed content), so a LAN instance will not work on the hosted version. Run Blockheight locally for that, or give your instance TLS and use an `https` URL.
 - The origin must match exactly: scheme, host, and port. Use `https://orangepane.github.io` for the hosted version when configuring a reverse proxy, `http://localhost:8000` for a local one.
 
 ## Sister projects
 
-- [BitcoinWatch](https://orangepane.github.io/bitcoinwatch/): this one. Block height, price, sats per dollar, transaction pool, hashrate, halving countdown.
+- [Blockheight](https://orangepane.github.io/blockheight/): this one. Block height, price, sats per dollar, transaction pool, hashrate, halving countdown.
 - [MoneroWatch](https://orangepane.github.io/monerowatch/): the same display for monero. Block height, hashrate, block reward, tx pool, XMR price.
 - [btc-ticker](https://orangepane.github.io/btc-ticker/): the same idea, simpler. A live BTC price in 6 currencies on one static page.
 

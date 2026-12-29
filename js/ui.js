@@ -669,7 +669,7 @@ window.BW = window.BW || {};
 			}
 			if (isMixedContent(url)) {
 				err.textContent =
-					"this page is https, so the browser blocks http instances. use an https instance, or run BitcoinWatch locally to reach this one.";
+					"this page is https, so the browser blocks http instances. use an https instance, or run Blockheight locally to reach this one.";
 				input.focus();
 				return;
 			}

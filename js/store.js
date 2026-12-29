@@ -3,6 +3,7 @@ window.BW = window.BW || {};
 (function (BW) {
 	"use strict";
 
+	// the app was called BitcoinWatch; the keys keep that name so saved boards survive
 	var LS_CONFIG = "bitcoinwatch.config.v1";
 	var LS_INSTANCE = "bitcoinwatch.instanceUrl.v1";
 	var LS_KIND = "bitcoinwatch.instanceKind.v1";
